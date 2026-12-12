@@ -1,12 +1,14 @@
 # PitchPro
 
-PitchPro is a football academy management workspace for the Advanced Web Application course. This milestone delivers the React frontend: an administrator workspace, coach tools, player and guardian views, and a finance workspace. The approved full-stack proposal remains in [docs](docs/PROJECT_PROPOSAL.md).
+**Advanced Web Application · Frontend submission**
 
-![Administrator dashboard with registration metrics and upcoming events](docs/screenshots/dashboard.png)
+PitchPro is a web application for managing a football academy. A staff member can register a player, assign them to a squad, and schedule a training session. The coach then records attendance, and a guardian can review the linked player’s progress from their own view. Finance staff can record membership payments and see what is still owed.
 
-## Run the frontend
+![PitchPro administrator dashboard showing enrollment, attendance, and upcoming events](docs/screenshots/dashboard.png)
 
-Use Node.js 22.12 or later and npm. From the `PitchPro` directory run:
+## Run the demo
+
+Install Node.js 22.12 or later. From the repository root, run:
 
 ```sh
 cd client
@@ -14,25 +16,24 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:5173`. The default **Demo workspace** starts as administrator. Use the account menu to switch among the five roles. Signing out opens the role picker. The demo contains fictional records and saves changes in local browser storage. Clear site data or use a new browser profile to return to the seeded records. The UI should be used with fictional information during this phase.
+Open [http://localhost:5173](http://localhost:5173). On a fresh visit, the demo opens as **Administrator** with sample records already loaded. Use the account menu to switch roles. Changes are saved in the current browser. To start with the original records again, open the demo in a fresh browser profile or clear its site data.
 
-### Preview a workflow
+## Suggested walkthrough
 
-1. Open **Players** and register a player. For a minor, link a guardian and select a team with a matching age category.
-2. Open **Calendar** to schedule training or a match. Select a completed training in **Attendance** to mark or correct the club’s session records.
-3. Use **Player development** for the evaluation form and progress charts. Use **Matches** to save a lineup and match statistics.
-4. In **Finance**, open a demo invoice with a balance, record a partial cash payment, and open its receipt. This records a fictional payment locally.
-5. Switch to **Parent / Guardian** and open **My profile** to inspect linked children. Use **Reports** as administrator to filter, download CSV, or print a report.
+1. **Administrator** — Open **Players** and register a player. Try registering a minor without a guardian to see the validation, then link a guardian and assign an age-appropriate team. In **Calendar**, try an overlapping booking for the same facility to see how the conflict is reported.
+2. **Coach** — Open a completed session in **Attendance** and review its roster. In **Player development**, open a player evaluation and compare the ratings with the progress chart.
+3. **Parent / Guardian** — Open **My profile** to view the linked players. Switch between them to see how the information changes. The **Player** role has its own view of schedules and progress.
+4. **Finance Officer** — Open an outstanding invoice in **Finance**. Record a partial demo payment and check that the balance updates and a receipt is available.
 
-## Data and integration
+## What this submission covers
 
-`client/src/app/` contains routes, navigation, and the workspace shell. `client/src/features/` contains feature screens. Shared controls are in `client/src/components/`, including shadcn-style Button and Dialog primitives. `client/src/data/` contains typed records, calculations, the isolated browser demo, and the Axios REST adapter. The shell uses TanStack Query for refresh and invalidation.
+This milestone covers the React and TypeScript frontend. Vite runs and builds the app. React Router handles navigation, TanStack Query refreshes data after changes, and Tailwind CSS styles the workspace. The route shell lives in `client/src/app/`, the screens in `client/src/features/`, and the demo data and API client in `client/src/data/`.
 
-Set `VITE_DATA_MODE=api` and configure `VITE_API_BASE_URL` when a compatible server is available. For same-origin development, copy `client/.env.example` to `client/.env.local` and set `PITCHPRO_API_PROXY`. See [frontend API contract](docs/FRONTEND_API_CONTRACT.md) for request and response assumptions. ASP.NET Core, SQL Server, server authorization, and end-to-end API integration remain future work. Frontend restrictions in demo mode are presentation behavior. User account administration and authoritative business rules belong to the backend milestone.
+The demo uses fictional records stored in the browser. The next phase connects the frontend to ASP.NET Core and SQL Server for shared storage, authentication, and server-side permission checks. [Frontend API contract](docs/FRONTEND_API_CONTRACT.md)
 
-## Verification
+## Checks and project documents
 
-Run from `client/`:
+Run these commands from `client/`:
 
 ```sh
 npm run build
@@ -42,4 +43,6 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Unit tests cover calculations and demo resource scope. Playwright checks user workflows and responsive navigation. See [project progress](docs/PROJECT_PROGRESS.md) for the current results and [technical implementation plan](docs/TECHNICAL_IMPLEMENTATION_PLAN.md) for later milestones.
+The tests cover booking conflicts, player registration, attendance, partial payments, and navigation for different roles. [Frontend CI](https://github.com/alizalzali-web/football-academy/actions/workflows/frontend.yml)
+
+[Project proposal](docs/PROJECT_PROPOSAL.md) · [Technical plan](docs/TECHNICAL_IMPLEMENTATION_PLAN.md) · [Progress and test results](docs/PROJECT_PROGRESS.md)
