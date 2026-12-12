@@ -2,14 +2,14 @@
 
 ## Approved proposal
 
-The user approved the proposal and technical implementation plan, then limited the active milestone to the frontend.
+The proposal and technical plan were approved. This submission covers the frontend phase.
 
 ## Frontend milestone
 
 - React, TypeScript, Vite, Tailwind CSS, and shadcn-style UI primitives support a responsive workspace, forms, calendar, tables, dialogs, and light and dark themes.
 - The browser demo includes five roles and fictional data for players, guardians, teams, coaches, facilities, training, attendance, evaluations, goals, matches, membership, payments, announcements, reports, and audit activity.
 - An Axios adapter and typed request shapes support future API integration. The demo and API modes use separate data sources.
-- Local Git tracks the approved planning documents and frontend changes. Remote upload awaits the repository URL and explicit instructions.
+- The frontend and project documentation are published in this repository.
 
 ## Verification
 
