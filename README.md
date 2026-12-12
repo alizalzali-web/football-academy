@@ -31,18 +31,3 @@ This milestone covers the React and TypeScript frontend. Vite runs and builds th
 
 The demo uses fictional records stored in the browser. The next phase connects the frontend to ASP.NET Core and SQL Server for shared storage, authentication, and server-side permission checks. [Frontend API contract](docs/FRONTEND_API_CONTRACT.md)
 
-## Checks and project documents
-
-Run these commands from `client/`:
-
-```sh
-npm run build
-npm run lint
-npm run test
-npx playwright install chromium
-npm run test:e2e
-```
-
-The tests cover booking conflicts, player registration, attendance, partial payments, and navigation for different roles. [Frontend CI](https://github.com/alizalzali-web/football-academy/actions/workflows/frontend.yml)
-
-[Project proposal](docs/PROJECT_PROPOSAL.md) · [Technical plan](docs/TECHNICAL_IMPLEMENTATION_PLAN.md) · [Progress and test results](docs/PROJECT_PROGRESS.md)
