@@ -12,9 +12,9 @@ import {
   type WorkspaceSource,
 } from './types';
 
-const workspaceKey = 'pitchpro.demo.workspace.v1';
+const workspaceKey = 'pitchpro.demo.barcelona.workspace.v1';
 const sessionKey = 'pitchpro.demo.session.v1';
-const noticeKey = 'pitchpro.demo.read.v1';
+const noticeKey = 'pitchpro.demo.barcelona.read.v1';
 
 function getRole() {
   const stored = sessionStorage.getItem(sessionKey);

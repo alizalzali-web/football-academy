@@ -74,43 +74,80 @@ function Stat({
   );
 }
 
-function scheduleDetail(event: Event, work: Workspace) {
-  return work.teams.find((team) => team.id === event.teamId)?.name ?? event.type;
-}
+const scheduleFilters = [
+  { label: 'All events', type: null },
+  { label: 'Training', type: 'Training' },
+  { label: 'Matches', type: 'Match' },
+] as const;
 
 function Upcoming({ events, work }: { events: Event[]; work: Workspace }) {
+  const [filter, setFilter] = useState<(typeof scheduleFilters)[number]['type']>(null);
+  const visible = filter ? events.filter((event) => event.type === filter) : events;
   return (
     <Card
       title="Upcoming events"
-      subtitle="Your academy’s next fixtures and sessions"
       className="upcoming-card"
       actions={<CardLink to="/calendar">View calendar</CardLink>}
     >
-      {events.length ? (
-        <ol className="upcoming-list">
-          {events.slice(0, 3).map((event) => (
-            <li key={event.id}>
-              <Link to={`/calendar?event=${event.id}`}>
-                <span className="event-date">
-                  <strong>{formatDay(event.start, { day: 'numeric' })}</strong>
-                  <small>{formatDay(event.start, { month: 'short' })}</small>
-                </span>
-                <span className="event-summary">
-                  <span className={`event-kind ${event.type === 'Match' ? 'kind-match' : ''}`}>
-                    {event.type}
+      <div className="event-filters" role="group" aria-label="Filter upcoming events">
+        {scheduleFilters.map(({ label, type }) => (
+          <button type="button" key={label} aria-pressed={filter === type} onClick={() => setFilter(type)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {visible.length ? (
+        <ol className="upcoming-list" aria-label="Upcoming schedule">
+          {visible.slice(0, 3).map((event) => {
+            const team = work.teams.find((team) => team.id === event.teamId)?.name;
+            const venue =
+              work.facilities.find((facility) => facility.id === event.facilityId)?.name ?? event.venue;
+            return (
+              <li key={event.id}>
+                <Link to={`/calendar?event=${event.id}`}>
+                  <time
+                    className={`event-date ${event.type === 'Match' ? 'event-date-match' : ''}`}
+                    dateTime={event.start}
+                  >
+                    <strong>{formatDay(event.start, { day: 'numeric' })}</strong>
+                    <small>{formatDay(event.start, { month: 'short' })}</small>
+                  </time>
+                  <span className="event-summary">
+                    <span className={`event-kind ${event.type === 'Match' ? 'kind-match' : ''}`}>
+                      {event.type}
+                    </span>
+                    <strong>{event.title}</strong>
+                    <small>
+                      {team && (
+                        <>
+                          {team} <span>·</span>{' '}
+                        </>
+                      )}
+                      {formatTime(event.start)}
+                    </small>
+                    {venue && (
+                      <small className="event-venue">
+                        <MapPin size={12} aria-hidden="true" />
+                        {venue}
+                      </small>
+                    )}
                   </span>
-                  <strong>{event.title}</strong>
-                  <small>
-                    {scheduleDetail(event, work)} <span>·</span> {formatTime(event.start)}
-                  </small>
-                </span>
-                <ArrowUpRight className="event-arrow" size={15} />
-              </Link>
-            </li>
-          ))}
+                  <ArrowUpRight className="event-arrow" size={15} aria-hidden="true" />
+                </Link>
+              </li>
+            );
+          })}
         </ol>
       ) : (
-        <Empty title="No upcoming events" />
+        <Empty
+          title={
+            filter === 'Match'
+              ? 'No upcoming matches'
+              : filter === 'Training'
+                ? 'No upcoming training'
+                : 'No upcoming events'
+          }
+        />
       )}
     </Card>
   );
@@ -138,7 +175,7 @@ export function Dashboard() {
   const firstOfNext = dateKey(new Date(today.getFullYear(), today.getMonth() + 1, 1));
   const firstOfPrevious = dateKey(new Date(today.getFullYear(), today.getMonth() - 1, 1));
   const upcoming = work.events
-    .filter((event) => event.status === 'Scheduled' && dateKey(event.start) >= date)
+    .filter((event) => event.status === 'Scheduled' && new Date(event.start) >= today)
     .sort((a, b) => a.start.localeCompare(b.start));
   const withinWeek = upcoming.filter((event) => dateKey(event.start) < dateKey(addDays(today, 7)));
   const sessions = withinWeek.filter((event) => event.type === 'Training').length;
@@ -186,7 +223,7 @@ export function Dashboard() {
         title="Dashboard"
         subtitle={
           admin
-            ? 'Here’s what’s happening at your academy today.'
+            ? 'Manage squads, sessions, and academy operations.'
             : finance
               ? 'Keep track of memberships, payments, and outstanding fees.'
               : coach
@@ -200,13 +237,13 @@ export function Dashboard() {
           </span>
         }
       />
-      <section className="dashboard-hero" aria-label="Season overview">
+      <section className="dashboard-hero" aria-labelledby="academy-greeting">
         <div className="hero-inner">
           <p className="season-tag">
-            <span />
-            Season {season}/{String(season + 1).slice(2)}
+            <span aria-hidden="true" />
+            {work.settings.name}
           </p>
-          <h2>Welcome back, {user.name.split(' ')[0]}.</h2>
+          <h2 id="academy-greeting">Welcome back, {user.name.split(' ')[0]}.</h2>
           <p>
             {finance
               ? `${overdue} ${overdue === 1 ? 'invoice needs' : 'invoices need'} your attention.`
@@ -218,6 +255,9 @@ export function Dashboard() {
             </Link>
           </Button>
         </div>
+        <span className="hero-season">
+          Season {season}/{String(season + 1).slice(2)}
+        </span>
       </section>
       {admin && (
         <div className="stats-grid">
@@ -402,8 +442,8 @@ export function Dashboard() {
                 <AreaChart data={chart} margin={{ top: 10, right: 18, bottom: 4, left: -10 }}>
                   <defs>
                     <linearGradient id="enrollment-fill" x1="0" x2="0" y1="0" y2="1">
-                      <stop offset="3%" stopColor="#25a574" stopOpacity={0.22} />
-                      <stop offset="98%" stopColor="#25a574" stopOpacity={0.015} />
+                      <stop offset="3%" stopColor="var(--chart-line)" stopOpacity={0.22} />
+                      <stop offset="98%" stopColor="var(--chart-line)" stopOpacity={0.015} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 4" />
@@ -448,7 +488,7 @@ export function Dashboard() {
               <span>
                 <i /> Registered players
               </span>
-              <button type="button" onClick={() => setShowTable(!showTable)}>
+              <button type="button" aria-expanded={showTable} onClick={() => setShowTable(!showTable)}>
                 {showTable ? 'Hide data' : 'View data'}
               </button>
             </div>
