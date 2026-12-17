@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   Bell,
@@ -13,6 +13,7 @@ import {
   PanelLeftOpen,
   Search,
   Sun,
+  X,
 } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Avatar, Empty, Loading, SearchField } from '@/components/common';
@@ -50,6 +51,8 @@ export function AppLayout({ onRole, onLogout }: { onRole: (role: Role) => void; 
   const [help, setHelp] = useState(false);
   const [dark, setDark] = useState(() => localStorage.getItem('pitchpro.theme') === 'dark');
   const searchTrigger = useRef<HTMLButtonElement>(null);
+  const menuTrigger = useRef<HTMLButtonElement>(null);
+  const drawerClose = useRef<HTMLButtonElement>(null);
   const unread = notices.filter((notice) => !notice.read).length;
   const current = navItems.find(
     ({ path }) => path === location.pathname || (path !== '/' && location.pathname.startsWith(`${path}/`)),
@@ -60,6 +63,15 @@ export function AppLayout({ onRole, onLogout }: { onRole: (role: Role) => void; 
     localStorage.setItem('pitchpro.theme', dark ? 'dark' : 'light');
   }, [dark]);
 
+  const closeMobile = useCallback(() => {
+    setMobile(false);
+    window.requestAnimationFrame(() => menuTrigger.current?.focus());
+  }, []);
+
+  useEffect(() => {
+    if (mobile) drawerClose.current?.focus();
+  }, [mobile]);
+
   useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
@@ -69,12 +81,12 @@ export function AppLayout({ onRole, onLogout }: { onRole: (role: Role) => void; 
       }
       if (event.key === 'Escape') {
         setPopover(null);
-        setMobile(false);
+        if (mobile) closeMobile();
       }
     };
     window.addEventListener('keydown', keydown);
     return () => window.removeEventListener('keydown', keydown);
-  }, []);
+  }, [closeMobile, mobile]);
 
   const closeSearch = () => {
     setSearch(false);
@@ -104,12 +116,29 @@ export function AppLayout({ onRole, onLogout }: { onRole: (role: Role) => void; 
         Skip to content
       </a>
       {mobile && (
-        <button className="mobile-backdrop" aria-label="Close navigation" onClick={() => setMobile(false)} />
+        <button
+          className="mobile-backdrop"
+          aria-label="Dismiss navigation menu"
+          onClick={closeMobile}
+          tabIndex={-1}
+        />
       )}
-      <aside className={`sidebar ${mobile ? 'sidebar-open' : ''}`}>
+      <aside id="workspace-sidebar" className={`sidebar ${mobile ? 'sidebar-open' : ''}`}>
         <Link to="/" className="brand-link" aria-label="PitchPro home" onClick={() => setMobile(false)}>
           <Brand />
         </Link>
+        {mobile && (
+          <Button
+            ref={drawerClose}
+            variant="ghost"
+            size="icon"
+            className="drawer-close"
+            onClick={closeMobile}
+            aria-label="Close navigation"
+          >
+            <X size={20} aria-hidden="true" />
+          </Button>
+        )}
         <nav className="nav-scroll" aria-label="Main navigation">
           {navigation.map(({ group, items }) => {
             const visible = items.filter((item) => visibleItem(item, user.role));
@@ -154,11 +183,13 @@ export function AppLayout({ onRole, onLogout }: { onRole: (role: Role) => void; 
         <header className="topbar">
           <div className="topbar-start">
             <Button
+              ref={menuTrigger}
               variant="ghost"
               size="icon"
               className="mobile-menu"
-              onClick={() => setMobile(!mobile)}
+              onClick={() => (mobile ? closeMobile() : setMobile(true))}
               aria-label="Toggle navigation"
+              aria-controls="workspace-sidebar"
               aria-expanded={mobile}
             >
               <Menu size={20} />
