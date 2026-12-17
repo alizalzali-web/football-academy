@@ -10,93 +10,103 @@ import {
 } from './types';
 
 const people = [
-  'Noah',
-  'Liam',
-  'Maya',
-  'Leo',
-  'Amira',
-  'Owen',
-  'Elias',
-  'Zara',
-  'Theo',
-  'Sofia',
-  'Ibrahim',
-  'Lucas',
-  'Milo',
-  'Layla',
-  'Jude',
+  'Nil',
+  'Martí',
+  'Ivet',
+  'Pau',
+  'Aina',
+  'Oriol',
+  'Marc',
+  'Núria',
+  'Arnau',
+  'Júlia',
+  'Amir',
+  'Èric',
+  'Pol',
+  'Laia',
+  'Jan',
   'Nadia',
-  'Mina',
-  'Kai',
-  'Omar',
-  'Nora',
+  'Ona',
+  'Bruno',
+  'Roc',
+  'Clàudia',
 ];
 const surnames = [
-  'Reed',
-  'Sayegh',
-  'Silva',
-  'Foster',
-  'Rahman',
+  'Bosch',
+  'Puig',
+  'Solé',
+  'Vidal',
+  'Navarro',
   'Costa',
-  'Bennett',
+  'Ribas',
   'Mansour',
-  'Cole',
+  'Vives',
   'Santos',
-  'Blake',
+  'Fabra',
   'Nassar',
-  'Hale',
+  'Prats',
   'Soto',
-  'Lane',
+  'Vila',
   'Torres',
   'Farah',
-  'Hayes',
-  'Stone',
-  'Ives',
+  'Feliu',
+  'Pujol',
+  'Mas',
   'Chen',
   'Amari',
-  'Rivera',
-  'Brooks',
+  'Riera',
+  'Borràs',
   'Kim',
   'Diallo',
   'Saad',
-  'Dawson',
-  'Knight',
+  'Noguer',
+  'Sala',
   'Leung',
 ];
 const categories = ['U10', 'U12', 'U14', 'U16', 'U18', 'Senior'];
-const clubs = ['Northside FC', 'Riverside Athletic', 'Westbrook United', 'Oakfield Rovers'];
+const clubs = ['Girona FC', 'RCD Espanyol', 'CF Damm', 'CE Sabadell'];
 const positions = ['Goalkeeper', 'Defender', 'Midfielder', 'Forward'];
-const countries = ['Lebanon', 'England', 'Portugal', 'France', 'Spain'];
+const countries = ['Spain', 'Spain', 'Spain', 'Portugal', 'Spain', 'France', 'Spain', 'Morocco'];
+const coachNames = [
+  'Marc Esteve',
+  'Clara Pons',
+  'Dani Ferrer',
+  'Marta Vidal',
+  'Rafael Costa',
+  'Nabil Farah',
+  'Elena Roca',
+  'Sami Nassar',
+];
 
 export const demoSessions: Record<Role, Session> = {
   administrator: {
     id: 'demo-admin',
-    name: 'Alex Rivera',
+    name: 'Àlex Soler',
     role: 'administrator',
     email: 'alex@pitchpro.example',
   },
   coach: {
     id: 'demo-coach',
-    name: 'Daniel Brooks',
+    name: coachNames[2],
     role: 'coach',
     email: 'daniel@pitchpro.example',
     coachId: 'c-2',
   },
   player: {
     id: 'demo-player',
-    name: 'Maya Silva',
+    name: `${people[2]} ${surnames[2]}`,
     role: 'player',
-    email: 'maya@pitchpro.example',
+    email: 'ivet@pitchpro.example',
     playerIds: ['p-2'],
   },
   guardian: {
     id: 'demo-guardian',
-    name: 'Carmen Silva',
+    name: `Marina ${surnames[2]}`,
     role: 'guardian',
-    email: 'carmen@pitchpro.example',
+    email: 'marina@pitchpro.example',
     playerIds: ['p-2', 'p-32'],
   },
-  finance: { id: 'demo-finance', name: 'Jordan Ellis', role: 'finance', email: 'jordan@pitchpro.example' },
+  finance: { id: 'demo-finance', name: 'Júlia Vidal', role: 'finance', email: 'julia@pitchpro.example' },
 };
 
 export function seedWorkspace(): Workspace {
@@ -104,33 +114,27 @@ export function seedWorkspace(): Workspace {
   const season = now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1;
   const teams: Workspace['teams'] = categories.map((category, index) => ({
     id: `t-${index}`,
-    name: `${category} ${['Foundation', 'Academy', 'Academy', 'Development', 'Performance', 'First Team'][index]}`,
+    name: category === 'Senior' ? 'Barça Atlètic' : `Barça ${category}`,
     category,
     coachId: `c-${index}`,
     assistantIds: index < 2 ? [`c-${index + 6}`] : [],
     capacity: [16, 18, 20, 20, 22, 24][index],
-    color: ['mint', 'blue', 'violet', 'amber', 'rose', 'mint'][index],
+    color: ['blue', 'rose', 'blue', 'rose', 'blue', 'violet'][index],
     active: true,
   }));
   const guardians: Workspace['guardians'] = surnames.map((surname, index) => ({
     id: `g-${index}`,
-    name: `${index === 2 ? 'Carmen' : ['Avery', 'Samira', 'Luis', 'Adrian', 'Rana'][index % 5]} ${surname}`,
-    email: `guardian${index + 1}@pitchpro.example`,
+    name:
+      index === 2
+        ? demoSessions.guardian.name
+        : `${['Ariadna', 'Samira', 'Lluís', 'Adrià', 'Rana'][index % 5]} ${surname}`,
+    email: index === 2 ? demoSessions.guardian.email : `guardian${index + 1}@pitchpro.example`,
     phone: `+1 202-555-${String(101 + index).padStart(4, '0')}`,
   }));
-  const coaches: Workspace['coaches'] = [
-    'Marc Foster',
-    'Lina Haddad',
-    'Daniel Brooks',
-    'Hana Saad',
-    'Rafael Costa',
-    'Nabil Farah',
-    'Ella Brooks',
-    'Sami Nassar',
-  ].map((name, index) => ({
+  const coaches: Workspace['coaches'] = coachNames.map((name, index) => ({
     id: `c-${index}`,
     name,
-    email: `coach${index + 1}@pitchpro.example`,
+    email: index === 2 ? demoSessions.coach.email : `coach${index + 1}@pitchpro.example`,
     qualifications: index < 3 ? 'UEFA B' : 'UEFA C',
     experience: index + 3,
     specialty: ['Technical development', 'Youth coaching', 'Tactical development', 'Conditioning'][index % 4],
@@ -145,7 +149,7 @@ export function seedWorkspace(): Workspace {
       registration: `PP-${String(index + 101).padStart(4, '0')}`,
       name: `${people[index % people.length]} ${surnames[index % surnames.length]}`,
       dob: `${season - age}-0${2 + (index % 4)}-${String(10 + (index % 17))}`,
-      nationality: countries[index % countries.length],
+      nationality: countries[(index + Math.floor(index / categories.length)) % countries.length],
       position: positions[(index + 2) % positions.length],
       teamId: `t-${team}`,
       jersey: Math.floor(index / 6) + 1,
@@ -153,15 +157,21 @@ export function seedWorkspace(): Workspace {
       joined: dateKey(addDays(now, -offset)),
       active: true,
       foot: index % 4 === 0 ? 'Left' : 'Right',
-      email: `player${index + 1}@pitchpro.example`,
+      email: index === 2 ? demoSessions.player.email : `player${index + 1}@pitchpro.example`,
       emergency: '',
     };
   });
   const facilities: Workspace['facilities'] = [
-    { id: 'f-0', name: 'Main Pitch', type: 'Outdoor pitch', capacity: 28, status: 'Available' },
-    { id: 'f-1', name: 'Training Ground B', type: 'Outdoor pitch', capacity: 24, status: 'Available' },
-    { id: 'f-2', name: 'Indoor Arena', type: 'Indoor hall', capacity: 20, status: 'Available' },
-    { id: 'f-3', name: 'Performance Centre', type: 'Gym', capacity: 14, status: 'Maintenance' },
+    { id: 'f-0', name: 'Camp Tito Vilanova', type: 'Outdoor pitch', capacity: 28, status: 'Available' },
+    {
+      id: 'f-1',
+      name: 'Ciutat Esportiva · Pitch 3',
+      type: 'Outdoor pitch',
+      capacity: 24,
+      status: 'Available',
+    },
+    { id: 'f-2', name: 'Estadi Johan Cruyff', type: 'Outdoor pitch', capacity: 28, status: 'Available' },
+    { id: 'f-3', name: 'Ciutat Esportiva · Gym', type: 'Gym', capacity: 14, status: 'Maintenance' },
   ];
   const sessions: Event[] = Array.from({ length: 40 }, (_, index) => {
     const team = (index + 2) % 6;
@@ -170,21 +180,21 @@ export function seedWorkspace(): Workspace {
     return {
       id: `tr-${index}`,
       title: [
-        'Technical Training',
-        'Speed & Agility',
-        'Finishing Drills',
-        'Possession Training',
-        'Defensive Shape',
+        'Rondo & Possession',
+        'Speed & Ball Control',
+        'Final-third Combinations',
+        'Build-up Under Pressure',
+        'Pressing & Defensive Shape',
         'Match Preparation',
       ][index % 6],
       type: 'Training',
       teamId: `t-${team}`,
       coachId: `c-${team}`,
-      facilityId: `f-${index % 3}`,
+      facilityId: `f-${index % 2}`,
       start: timestamp(day, start),
       end: timestamp(day, start + 1, 30),
       status: index < 6 ? 'Scheduled' : 'Completed',
-      notes: 'Warm-up, small-group technical work, and an applied game.',
+      notes: 'Ball mastery, small-group positional play, and a short-sided game.',
       rosterIds:
         index >= 6
           ? players
@@ -198,19 +208,22 @@ export function seedWorkspace(): Workspace {
   const matchEvents: Event[] = Array.from({ length: 15 }, (_, index) => {
     const team = (index + 2) % 6;
     const day = index < 3 ? [2, 6, 11][index] : -((index - 2) * 7 + 1);
+    const opponent = clubs[index % clubs.length];
+    const home = index % 3 !== 1;
     return {
       id: `m-${index}`,
-      title: `vs. ${clubs[index % clubs.length]}`,
+      title: `vs. ${opponent}`,
       type: 'Match',
       teamId: `t-${team}`,
       coachId: `c-${team}`,
-      facilityId: 'f-0',
+      facilityId: home ? 'f-2' : '',
+      venue: home ? undefined : `${opponent} training ground`,
       start: timestamp(day, 10),
       end: timestamp(day, 12),
       status: index < 3 ? 'Scheduled' : 'Completed',
       notes: '',
-      opponent: clubs[index % clubs.length],
-      home: index % 3 !== 1,
+      opponent,
+      home,
       competition: index % 2 ? 'Friendly' : 'Competitive',
       rosterIds:
         index >= 3
@@ -338,7 +351,8 @@ export function seedWorkspace(): Workspace {
       {
         id: 'a-1',
         title: 'Matchday arrival times',
-        message: 'Please arrive 30 minutes before kickoff for kit checks and team warm-ups.',
+        message:
+          'For home fixtures, meet at the Estadi Johan Cruyff 30 minutes before kickoff for kit checks.',
         audience: 'Academy',
         target: '',
         date: timestamp(0, 8),
@@ -346,7 +360,7 @@ export function seedWorkspace(): Workspace {
       {
         id: 'a-2',
         title: 'Training gear collection',
-        message: 'New training gear is available to collect from the clubhouse before the next session.',
+        message: 'Collect training gear at Ciutat Esportiva before the next Barça U14 session.',
         audience: 'Team',
         target: 't-2',
         date: timestamp(-2, 12),
@@ -365,15 +379,15 @@ export function seedWorkspace(): Workspace {
         id: 'act-1',
         title: 'New player registered',
         detail: `${players[1].name} joined ${teams[1].name}.`,
-        actor: 'Alex Rivera',
+        actor: demoSessions.administrator.name,
         date: timestamp(0, 9),
         kind: 'player',
       },
       {
         id: 'act-2',
         title: 'Training session scheduled',
-        detail: 'Technical Training at Main Pitch.',
-        actor: 'Daniel Brooks',
+        detail: `${sessions[0].title} at ${facilities[0].name}.`,
+        actor: demoSessions.coach.name,
         date: timestamp(-1, 15),
         kind: 'training',
       },
@@ -381,14 +395,14 @@ export function seedWorkspace(): Workspace {
         id: 'act-3',
         title: 'Membership payment recorded',
         detail: 'A bank transfer was applied to INV-0303.',
-        actor: 'Jordan Ellis',
+        actor: demoSessions.finance.name,
         date: timestamp(-2, 12),
         kind: 'money',
       },
     ],
     settings: {
-      name: 'PitchPro Football Academy',
-      currency: 'USD',
+      name: 'FC Barcelona · La Masia',
+      currency: 'EUR',
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     },
   };
