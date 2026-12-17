@@ -29,5 +29,7 @@ Open [http://localhost:5173](http://localhost:5173). On a fresh visit, the demo 
 
 This milestone covers the React and TypeScript frontend. Vite runs and builds the app. React Router handles navigation, TanStack Query refreshes data after changes, and Tailwind CSS styles the workspace. The route shell lives in `client/src/app/`, the screens in `client/src/features/`, and the demo data and API client in `client/src/data/`.
 
-The demo uses fictional records stored in the browser. The next phase connects the frontend to ASP.NET Core and SQL Server for shared storage, authentication, and server-side permission checks. [Frontend API contract](docs/FRONTEND_API_CONTRACT.md)
+The demo is set in an FC Barcelona academy workspace inspired by La Masia. It uses fictional rosters, fixtures, attendance, and euro-denominated invoices stored in the browser. [La Masia](https://www.fcbarcelona.com/en/club/facilities/la-masia) · [Ciutat Esportiva](https://www.fcbarcelona.com/en/club/facilities/ciutat-esportiva)
+
+The next phase connects the frontend to ASP.NET Core and SQL Server for shared storage, authentication, and server-side permission checks. [Frontend API contract](docs/FRONTEND_API_CONTRACT.md)
 
