@@ -2,7 +2,7 @@
 
 ## Approved proposal
 
-The proposal and technical plan were approved. This submission covers the frontend phase.
+The proposal and technical plan were approved. The frontend submission is on GitHub. Backend development follows the three delivery levels below.
 
 ## Frontend milestone
 
@@ -14,8 +14,15 @@ The proposal and technical plan were approved. This submission covers the fronte
 ## Verification
 
 - `npm run build` and `npm run lint` completed successfully. Rollup reported two annotation-placement warnings inside the Zod dependency.
-- `npm run test` passed five Vitest cases. `npm run test:e2e` passed seven Playwright cases, covering role-based navigation, player registration and persistence, overlapping bookings, attendance, evaluations, partial payments, and mobile navigation.
+- `npm run test` passed five Vitest cases. `npm run test:e2e` passed eight Playwright cases, covering role-based navigation, player registration and persistence, overlapping bookings, attendance, evaluations, partial payments, mobile keyboard navigation, and the Barça agenda.
 - The built app rendered the administrator dashboard and all thirteen other administrator screens in a browser. The dashboard was reviewed in light and dark mode at desktop and mobile widths.
 - `npm audit --omit=dev` reported zero runtime dependency vulnerabilities at verification time.
 
-The frontend uses a fictional browser demo with local persistence. The ASP.NET Core service, SQL Server, server-side authentication and authorization, and live contract tests remain separate milestones.
+The frontend demo uses fictional browser records with local persistence.
+
+## Backend level 1
+
+- Created the ASP.NET Core solution and configured EF Core for SQL Server. The first migration defines Identity and the five roles, academy settings, player and staff profiles, team assignments, and roster history.
+- Added database readiness checks, a SQL Server development container, setup documentation, and four integration tests for the first migration and its constraints.
+- Verified against SQL Server 2022 in WSL. The first migration applied cleanly, a second update found no pending migrations, all four xUnit tests passed, and both API health endpoints returned 200. The Release build reported zero warnings and errors.
+- See [Backend milestones](BACKEND_MILESTONES.md) for the delivery dates, login and sessions, and role and record-level permissions.
