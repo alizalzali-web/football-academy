@@ -33,3 +33,6 @@ The demo is set in an FC Barcelona academy workspace inspired by La Masia. It us
 
 The next phase connects the frontend to ASP.NET Core and SQL Server for shared storage, authentication, and server-side permission checks. [Frontend API contract](docs/FRONTEND_API_CONTRACT.md)
 
+## Backend development
+
+See the [backend milestones](docs/BACKEND_MILESTONES.md) for the staged rollout. The [installation guide](docs/INSTALLATION.md) covers SQL Server, applying migrations, and running the API locally.
