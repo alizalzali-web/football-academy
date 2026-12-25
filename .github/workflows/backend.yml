@@ -1,0 +1,49 @@
+name: Backend
+
+on:
+  push:
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - '.config/dotnet-tools.json'
+      - '.github/workflows/backend.yml'
+      - 'compose.yaml'
+      - 'Directory.Build.props'
+      - 'PitchPro.slnx'
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - '.config/dotnet-tools.json'
+      - '.github/workflows/backend.yml'
+      - 'compose.yaml'
+      - 'Directory.Build.props'
+      - 'PitchPro.slnx'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet tool restore
+      - run: dotnet build PitchPro.slnx --configuration Release
+      - name: Start SQL Server
+        shell: bash
+        run: |
+          password="Aa1!$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          echo "PITCHPRO_SQL_PASSWORD=$password" >> "$GITHUB_ENV"
+          echo "ConnectionStrings__PitchPro=Server=127.0.0.1,14333;Database=PitchPro;User ID=sa;Password=$password;Encrypt=True;TrustServerCertificate=True" >> "$GITHUB_ENV"
+          PITCHPRO_SQL_PASSWORD="$password" docker compose up -d --wait sql
+      - name: Verify and apply the migration
+        run: |
+          dotnet ef migrations has-pending-model-changes --project src/PitchPro.Infrastructure --startup-project src/PitchPro.Api --configuration Release --no-build
+          dotnet ef database update --project src/PitchPro.Infrastructure --startup-project src/PitchPro.Api --configuration Release --no-build
+      - run: dotnet test PitchPro.slnx --configuration Release --no-build

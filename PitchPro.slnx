@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PitchPro.Api/PitchPro.Api.csproj" />
+    <Project Path="src/PitchPro.Domain/PitchPro.Domain.csproj" />
+    <Project Path="src/PitchPro.Infrastructure/PitchPro.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PitchPro.Tests/PitchPro.Tests.csproj" />
+  </Folder>
+</Solution>

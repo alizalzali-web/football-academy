@@ -1,0 +1,21 @@
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${PITCHPRO_SQL_PASSWORD:?Set PITCHPRO_SQL_PASSWORD in the shell or a local .env file}
+    ports:
+      - "127.0.0.1:${PITCHPRO_SQL_PORT:-14333}:1433"
+    volumes:
+      - pitchpro_sql:/var/opt/mssql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - SQLCMDPASSWORD="$$MSSQL_SA_PASSWORD" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -l 3 -b -Q 'SELECT 1' -o /dev/null
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 20s
+volumes:
+  pitchpro_sql:
