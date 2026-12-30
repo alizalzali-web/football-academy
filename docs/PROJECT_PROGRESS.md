@@ -26,3 +26,9 @@ The frontend demo uses fictional browser records with local persistence.
 - Added database readiness checks, a SQL Server development container, setup documentation, and four integration tests for the first migration and its constraints.
 - Verified against SQL Server 2022 in WSL. The first migration applied cleanly, a second update found no pending migrations, all four xUnit tests passed, and both API health endpoints returned 200. The Release build reported zero warnings and errors.
 - See [Backend milestones](BACKEND_MILESTONES.md) for the delivery dates, login and sessions, and role and record-level permissions.
+
+## Backend level 2
+
+- Added sign-in, sign-out, short-lived access tokens, refresh rotation with replay revocation, antiforgery, and the current-user API. Added a Development command to provision the five fictional accounts.
+- Applied the session migration to SQL Server and verified that running the account seed twice succeeds. All 13 SQL Server integration tests passed, including successful sign-in for every role, expired credentials, antiforgery enforcement, concurrent refresh and logout revocation.
+- The next milestone adds record-level access checks and connects React to the protected workspace. [Authentication and sessions](AUTHENTICATION.md)
