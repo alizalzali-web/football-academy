@@ -4,6 +4,8 @@ The frontend has two explicit data sources. `demo` operates on fictional local r
 
 ## Connection and session
 
+The sign-in routes below are implemented in milestone 2 for same-origin HTTPS. The workspace and notifications routes describe the planned application API. [Authentication and sessions](AUTHENTICATION.md)
+
 - `GET /auth/antiforgery` returns `{ requestToken }` and sets the matching cookie. The client sends the token as `X-CSRF-TOKEN` on authentication writes.
 - `POST /auth/login` accepts `{ email, password }`. Login and `POST /auth/refresh` return `{ accessToken }` and set or rotate the refresh cookie. `POST /auth/logout` clears the session.
 - `GET /me` returns the `Session` DTO. Workspace requests send the access token as a bearer token. The client holds it in memory and can retry a `401` once after refreshing.

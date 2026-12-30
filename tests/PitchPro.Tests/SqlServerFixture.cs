@@ -8,6 +8,7 @@ namespace PitchPro.Tests;
 public sealed class SqlServerFixture : IAsyncLifetime
 {
     private readonly DbContextOptions<PitchProDbContext> options;
+    internal string ConnectionString { get; }
 
     public SqlServerFixture()
     {
@@ -21,7 +22,8 @@ public sealed class SqlServerFixture : IAsyncLifetime
         {
             InitialCatalog = $"PitchProTests_{Guid.NewGuid():N}"
         };
-        options = new DbContextOptionsBuilder<PitchProDbContext>().UseSqlServer(isolated.ConnectionString).Options;
+        ConnectionString = isolated.ConnectionString;
+        options = new DbContextOptionsBuilder<PitchProDbContext>().UseSqlServer(ConnectionString).Options;
     }
 
     public PitchProDbContext OpenContext() => new(options);

@@ -1,6 +1,6 @@
 # Run the PitchPro backend
 
-Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Run commands from the repository root. The API uses the SQL Server provider and can connect to an existing SQL Server instance or to the optional local Developer edition container.
+Install the current patched [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Run commands from the repository root. The API uses the SQL Server provider and can connect to an existing SQL Server instance or to the optional local Developer edition container.
 
 ## Start SQL Server
 
@@ -38,10 +38,19 @@ dotnet tool restore
 dotnet build PitchPro.slnx
 dotnet ef database update --project src/PitchPro.Infrastructure --startup-project src/PitchPro.Api
 dotnet dev-certs https --trust
+```
+
+Configure a local JWT signing key before starting the API. The generated key is stored in .NET user secrets.
+
+```powershell
+$key = New-Object byte[] 32
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+try { $rng.GetBytes($key) } finally { $rng.Dispose() }
+dotnet user-secrets set 'Authentication:SigningKey' ([Convert]::ToBase64String($key)) --project src/PitchPro.Api
 dotnet run --project src/PitchPro.Api
 ```
 
-Use [liveness](https://localhost:7048/health/live) to check the process and [readiness](https://localhost:7048/health/ready) to check the database and migration state. The foundation exposes health endpoints only. The development app serves its OpenAPI document at `/openapi/v1.json` for future API routes.
+Use [liveness](https://localhost:7048/health/live) to check the process and [readiness](https://localhost:7048/health/ready) to check the database and migration state. The development app serves its OpenAPI document at `/openapi/v1.json`. See the [authentication contract](AUTHENTICATION.md) for the sign-in endpoints.
 
 Verify model alignment and generate a reviewable, idempotent SQL script with these commands:
 
@@ -49,6 +58,27 @@ Verify model alignment and generate a reviewable, idempotent SQL script with the
 dotnet ef migrations has-pending-model-changes --project src/PitchPro.Infrastructure --startup-project src/PitchPro.Api
 dotnet ef migrations script --idempotent --project src/PitchPro.Infrastructure --startup-project src/PitchPro.Api --output ./pitchpro-migrations.sql
 ```
+
+## Create fictional accounts
+
+Apply the migrations first. Choose a shared development password of at least twelve characters that includes a lowercase letter, uppercase letter, digit and symbol. The seed uses that password at account creation. Later runs check existing role assignments and preserve existing passwords.
+
+```powershell
+$password = Read-Host 'PitchPro demo password' -AsSecureString
+$env:Demo__Password = [System.Net.NetworkCredential]::new('', $password).Password
+try { dotnet run --project src/PitchPro.Api -- --seed-demo }
+finally { Remove-Item Env:Demo__Password }
+```
+
+| Role | Email |
+| --- | --- |
+| Administrator | alex@pitchpro.example |
+| Coach | daniel@pitchpro.example |
+| Player | ivet@pitchpro.example |
+| Guardian | marina@pitchpro.example |
+| Finance | julia@pitchpro.example |
+
+The command is available in Development and should target an isolated development database.
 
 ## Run database integration tests
 
