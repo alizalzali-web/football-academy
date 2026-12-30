@@ -17,11 +17,14 @@ public sealed class PitchProDbContext(DbContextOptions<PitchProDbContext> option
     public DbSet<PlayerGuardian> PlayerGuardians => Set<PlayerGuardian>();
     public DbSet<TeamCoach> TeamCoaches => Set<TeamCoach>();
     public DbSet<TeamMembership> TeamMemberships => Set<TeamMembership>();
+    public DbSet<AuthSession> AuthSessions => Set<AuthSession>();
+    public DbSet<RefreshCredential> RefreshCredentials => Set<RefreshCredential>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
         base.OnModelCreating(model);
         model.ConfigureIdentity();
         model.ConfigureAcademy();
+        model.ConfigureAuthSessions();
     }
 }
